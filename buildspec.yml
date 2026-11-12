@@ -1,0 +1,39 @@
+version: 0.2
+
+env:
+  variables:
+    PYTHONPATH: backend/src
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+      nodejs: 20
+    commands:
+      - pip install --quiet -r backend/requirements-dev.txt
+      - npm --prefix frontend ci
+
+  pre_build:        # quality gates: fail fast, before packaging anything
+    commands:
+      - cfn-lint --ignore-checks W I -- template.yaml pipeline.yaml
+      - pytest backend/tests --junitxml=reports/backend.xml
+      - npm --prefix frontend test
+      - npm --prefix frontend audit --omit=dev --audit-level=high
+
+  build:
+    commands:
+      - sam build --template-file template.yaml
+      - sam package --s3-bucket "$ARTIFACT_BUCKET" --output-template-file packaged.yaml
+      - npm --prefix frontend run build
+
+reports:
+  backend-tests:
+    files:
+      - reports/backend.xml
+    file-format: JUNITXML
+
+artifacts:
+  files:
+    - packaged.yaml
+    - frontend/dist/**/*
+    - scripts/publish_frontend.sh

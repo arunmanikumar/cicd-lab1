@@ -1,0 +1,8 @@
+node_modules/
+frontend/dist/
+.aws-sam/
+packaged.yaml
+__pycache__/
+.pytest_cache/
+reports/
+.venv/

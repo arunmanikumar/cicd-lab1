@@ -1,0 +1,5 @@
+# Build and test tools installed by CodeBuild.
+# In a real project, pin exact versions (pip freeze) so builds are repeatable.
+pytest
+cfn-lint
+aws-sam-cli
